@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CareVault — Smart Family Health Timeline</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @media print {
+      body { background: #ffffff !important; }
+      .print\:hidden { display: none !important; }
+      .print\:static { position: static !important; }
+      .print\:bg-white { background: #ffffff !important; }
+      .print\:p-0 { padding: 0 !important; }
+      .print\:shadow-none { box-shadow: none !important; }
+      .print\:border-none { border: none !important; }
+      .print\:rounded-none { border-radius: 0 !important; }
+      .print\:my-0 { margin-top: 0 !important; margin-bottom: 0 !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased">
+  <div id="app"></div>
+
+  <script>
+    // ==========================================
+    // Inline Lucide-Style SVG Icons
+    // ==========================================
+    const ICONS = {
+      shield: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>`,
+      shieldLg: `<svg class="w-8 h-8 text-teal-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>`,
+      chevronDown: `<svg class="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`,
+      checkCircle: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>`,
+      userPlus: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>`,
+      stethoscope: `<svg class="w-4 h-4 text-teal-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2v2"/><path d="M5 2v2"/><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/></svg>`,
+      plus: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>`,
+      x: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`,
+      upload: `<svg class="w-5 h-5 text-teal-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>`,
+      fileCheck: `<svg class="w-3.5 h-3.5 text-teal-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 2 2 4-4"/></svg>`,
+      sparkles: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>`,
+      loader: `<svg class="w-7 h-7 text-teal-600 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>`,
+      arrowLeft: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>`,
+      pill: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>`,
+      flask: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></svg>`,
+      trash: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>`,
+      alert: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>`,
+      calendar: `<svg class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>`,
+      building: `<svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg>`,
+      printer: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect width="12" height="8" x="6" y="14" rx="1"/></svg>`,
+      fileText: `<svg class="w-10 h-10 text-slate-300 mx-auto mb-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>`
+    };
+
+    // ==========================================
+    // Application State & Indian Mock Data
+    // ==========================================
+    const state = {
+      enteredDemo: false,
+      activeView: 'timeline', // 'timeline' | 'verify'
+      selectedMemberId: 'm1',
+      isProfileMenuOpen: false,
+      isAddMemberOpen: false,
+      isUploadModalOpen: false,
+      isDoctorSummaryOpen: false,
+      isScanning: false,
+      uploadFileName: 'Apollo_Rx_Nov2026.jpg',
+      uploadPreviewUrl: null,
+      verifyDraft: null,
+      members: [
+        {
+          id: 'm1',
+          name: 'Ramesh Sharma',
+          relation: 'Dad',
+          age: 64,
+          bloodGroup: 'B+',
+          allergies: 'Sulfa drugs, Penicillin',
+          chronicConditions: 'Type 2 Diabetes Mellitus, Essential Hypertension'
+        },
+        {
+          id: 'm2',
+          name: 'Meera Sharma',
+          relation: 'Mom',
+          age: 59,
+          bloodGroup: 'O+',
+          allergies: 'Ibuprofen (NSAIDs)',
+          chronicConditions: 'Hypothyroidism, Osteopenia'
+        }
+      ],
+      records: [
+        {
+          id: 'r1',
+          memberId: 'm1',
+          visitDate: '2026-11-10',
+          providerName: 'Dr. Arvind Kulkarni — Apollo Clinic, Pune',
+          type: 'Prescription',
+          summaryBullets: [
+            'Morning blood pressure and fasting sugar readings were mildly elevated; morning dosages continued with diet reinforcement.',
+            'Advised 30-minute brisk walk daily and reduced salt intake before follow-up in 4 weeks.'
+          ],
+          medicines: [
+            { id: 'med-1', name: 'Telma 40 mg', dosage: '1-0-0', timing: 'Before breakfast' },
+            { id: 'med-2', name: 'Glycomet-GP 1', dosage: '1-0-1', timing: 'Before meals' },
+            { id: 'med-3', name: 'Ecosprin 75 mg', dosage: '0-0-1', timing: 'After dinner' }
+          ],
+          biomarkers: []
+        },
+        {
+          id: 'r2',
+          memberId: 'm1',
+          visitDate: '2026-10-28',
+          providerName: 'Metropolis Healthcare Labs',
+          type: 'Lab Report',
+          summaryBullets: [
+            '3-month average blood sugar (HbA1c) and fasting glucose are above target range.',
+            'Kidney function (Creatinine) and Hemoglobin levels remain healthy and within normal limits.'
+          ],
+          medicines: [],
+          biomarkers: [
+            { id: 'bio-1', name: 'HbA1c', value: '7.4 %', status: 'High' },
+            { id: 'bio-2', name: 'Fasting Blood Glucose', value: '146 mg/dL', status: 'High' },
+            { id: 'bio-3', name: 'Serum Creatinine', value: '0.95 mg/dL', status: 'Normal' },
+            { id: 'bio-4', name: 'Hemoglobin', value: '13.8 g/dL', status: 'Normal' }
+          ]
+        },
+        {
+          id: 'r3',
+          memberId: 'm1',
+          visitDate: '2026-08-14',
+          providerName: 'Dr. Priya Nair — Ruby Hall Cardiac Care',
+          type: 'Prescription',
+          summaryBullets: [
+            'Routine cardiac checkup showed stable ECG; nightly cholesterol tablet continued.',
+            'Recommended repeat fasting lipid profile in 3 months.'
+          ],
+          medicines: [
+            { id: 'med-4', name: 'Atorva 10 mg', dosage: '0-0-1', timing: 'After dinner' }
+          ],
+          biomarkers: []
+        },
+        {
+          id: 'r4',
+          memberId: 'm1',
+          visitDate: '2026-07-02',
+          providerName: 'Thyrocare Aarogyam Diagnostics',
+          type: 'Lab Report',
+          summaryBullets: [
+            'Protective HDL cholesterol is slightly below optimal range while LDL cholesterol is well controlled.',
+            'Thyroid (TSH) levels are normal.'
+          ],
+          medicines: [],
+          biomarkers: [
+            { id: 'bio-5', name: 'LDL Cholesterol', value: '94 mg/dL', status: 'Normal' },
+            { id: 'bio-6', name: 'HDL Cholesterol', value: '36 mg/dL', status: 'Low' },
+            { id: 'bio-7', name: 'TSH', value: '2.8 µIU/mL', status: 'Normal' }
+          ]
+        },
+        {
+          id: 'r5',
+          memberId: 'm2',
+          visitDate: '2026-11-04',
+          providerName: 'Dr. Sunita Deshmukh — Jehangir Endocrinology',
+          type: 'Prescription',
+          summaryBullets: [
+            'Thyroid replacement dosage maintained; take tablet strictly on an empty stomach.',
+            'Added daily calcium and weekly Vitamin D3 supplementation for bone health.'
+          ],
+          medicines: [
+            { id: 'med-5', name: 'Thyronorm 50 mcg', dosage: '1-0-0', timing: 'Empty stomach' },
+            { id: 'med-6', name: 'Shelcal 500 mg', dosage: '0-1-0', timing: 'After lunch' },
+            { id: 'med-7', name: 'Uprise-D3 60K', dosage: 'Weekly (Sun)', timing: 'After breakfast' }
+          ],
+          biomarkers: []
+        },
+        {
+          id: 'r6',
+          memberId: 'm2',
+          visitDate: '2026-10-19',
+          providerName: 'Dr. Lal PathLabs',
+          type: 'Lab Report',
+          summaryBullets: [
+            'Thyroid levels (TSH) and Serum Calcium are well balanced on current therapy.',
+            'Vitamin D and Hemoglobin are mildly low, correlating with recent fatigue.'
+          ],
+          medicines: [],
+          biomarkers: [
+            { id: 'bio-8', name: 'TSH', value: '3.1 µIU/mL', status: 'Normal' },
+            { id: 'bio-9', name: 'Vitamin D (25-OH)', value: '18 ng/mL', status: 'Low' },
+            { id: 'bio-10', name: 'Hemoglobin', value: '10.6 g/dL', status: 'Low' },
+            { id: 'bio-11', name: 'Serum Calcium', value: '9.1 mg/dL', status: 'Normal' }
+          ]
+        }
+      ]
+    };
+
+    // ==========================================
+    // Helpers
+    // ==========================================
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatDisplayDate(dateStr) {
+      if (!dateStr) return '—';
+      const parsed = new Date(dateStr + 'T00:00:00');
+      if (Number.isNaN(parsed.getTime())) return dateStr;
+      return parsed.toLocaleDateString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      });
+    }
+
+    function getCurrentMember() {
+      return state.members.find((m) => m.id === state.selectedMemberId) || state.members[0];
+    }
+
+    function getMemberRecords(memberId) {
+      return state.records
+        .filter((r) => r.memberId === memberId)
+        .sort((a, b) => b.visitDate.localeCompare(a.visitDate));
+    }
+
+    function buildPlainEnglishSummary(draft) {
+      const meds = draft.medicines.filter((m) => m.name.trim() !== '');
+      const bios = draft.biomarkers.filter((b) => b.name.trim() !== '');
+      const abnormalBios = bios.filter((b) => b.status !== 'Normal');
+      const normalBios = bios.filter((b) => b.status === 'Normal');
+
+      if (draft.type === 'Prescription') {
+        const l1 = meds.length > 0
+          ? `${meds.length} medication${meds.length > 1 ? 's' : ''} prescribed (${meds.slice(0, 2).map((m) => m.name).join(', ')}${meds.length > 2 ? ', ...' : ''}) with structured dosing instructions.`
+          : `Clinical consultation logged with ${draft.providerName || 'doctor'}.`;
+        const l2 = abnormalBios.length > 0
+          ? `Noted ${abnormalBios.length} out-of-range reading${abnormalBios.length > 1 ? 's' : ''} requiring follow-up.`
+          : 'Follow prescribed meal timings closely and verify against original slip.';
+        return [l1, l2];
+      }
+
+      const l1 = abnormalBios.length > 0
+        ? `Highlighted ${abnormalBios.length} out-of-range marker${abnormalBios.length > 1 ? 's' : ''}: ${abnormalBios.map((b) => `${b.name} (${b.status})`).join(', ')}.`
+        : 'All extracted lab biomarkers are within normal reference limits.';
+      const l2 = normalBios.length > 0
+        ? `${normalBios.length} other tested biomarker${normalBios.length > 1 ? 's' : ''} (${normalBios.slice(0, 2).map((b) => b.name).join(', ')}) tested normal.`
+        : 'Share this report during the next scheduled doctor consultation.';
+      return [l1, l2];
+    }
+
+    // Close profile menu on outside click
+    document.addEventListener('click', (e) => {
+      if (state.isProfileMenuOpen) {
+        const container = document.getElementById('profile-switcher-container');
+        if (container && !container.contains(e.target)) {
+          state.isProfileMenuOpen = false;
+          render();
+        }
+      }
+    });
+
+    // ==========================================
+    // Interactive Actions
+    // ==========================================
+    const app = {
+      enterDemo() {
+        state.enteredDemo = true;
+        render();
+      },
+      goHome() {
+        state.activeView = 'timeline';
+        render();
+      },
+      toggleProfileMenu(e) {
+        e.stopPropagation();
+        state.isProfileMenuOpen = !state.isProfileMenuOpen;
+        render();
+      },
+      selectMember(id) {
+        state.selectedMemberId = id;
+        state.isProfileMenuOpen = false;
+        state.activeView = 'timeline';
+        render();
+      },
+      openAddMember() {
+        state.isProfileMenuOpen = false;
+        state.isAddMemberOpen = true;
+        render();
+      },
+      closeAddMember() {
+        state.isAddMemberOpen = false;
+        render();
+      },
+      submitAddMember(e) {
+        e.preventDefault();
+        const form = e.target;
+        const name = form.memberName.value.trim();
+        const age = Number(form.memberAge.value);
+        if (!name || !age) return;
+        const newId = 'm-' + Date.now();
+        state.members.push({
+          id: newId,
+          name,
+          relation: 'Family',
+          age,
+          bloodGroup: form.bloodGroup.value,
+          allergies: form.allergies.value.trim() || 'None reported',
+          chronicConditions: form.chronicConditions.value.trim() || 'None reported'
+        });
+        state.selectedMemberId = newId;
+        state.isAddMemberOpen = false;
+        state.activeView = 'timeline';
+        render();
+      },
+      openUploadModal() {
+        state.isUploadModalOpen = true;
+        state.isScanning = false;
+        render();
+      },
+      closeUploadModal() {
+        if (state.isScanning) return;
+        state.isUploadModalOpen = false;
+        render();
+      },
+      triggerFilePicker() {
+        const input = document.getElementById('cv-file-input');
+        if (input) input.click();
+      },
+      handleFilePicked(files) {
+        const file = files && files[0];
+        if (!file) return;
+        state.uploadFileName = file.name;
+        if (file.type && file.type.startsWith('image/')) {
+          state.uploadPreviewUrl = URL.createObjectURL(file);
+        } else {
+          state.uploadPreviewUrl = null;
+        }
+        render();
+      },
+      handleDrop(e) {
+        e.preventDefault();
+        if (e.dataTransfer && e.dataTransfer.files) {
+          this.handleFilePicked(e.dataTransfer.files);
+        }
+      },
+      selectSample(name) {
+        state.uploadFileName = name;
+        state.uploadPreviewUrl = null;
+        render();
+      },
+      simulateScan() {
+        state.isScanning = true;
+        render();
+
+        const fileLower = state.uploadFileName.toLowerCase();
+        const isLab = fileLower.includes('lab') || fileLower.includes('thyro') || fileLower.endsWith('.pdf');
+
+        setTimeout(() => {
+          state.isScanning = false;
+          state.isUploadModalOpen = false;
+          const now = Date.now();
+
+          if (isLab) {
+            state.verifyDraft = {
+              fileName: state.uploadFileName,
+              previewUrl: state.uploadPreviewUrl,
+              providerName: 'SRL Diagnostics — Indiranagar',
+              visitDate: '2026-11-16',
+              type: 'Lab Report',
+              medicines: [],
+              biomarkers: [
+                { id: `bio-${now}-1`, name: 'Fasting Blood Sugar', value: '138 mg/dL', status: 'High' },
+                { id: `bio-${now}-2`, name: 'Total Cholesterol', value: '184 mg/dL', status: 'Normal' },
+                { id: `bio-${now}-3`, name: 'Vitamin B12', value: '192 pg/mL', status: 'Low' }
+              ]
+            };
+          } else {
+            state.verifyDraft = {
+              fileName: state.uploadFileName,
+              previewUrl: state.uploadPreviewUrl,
+              providerName: 'Dr. Vikram Mehta — Fortis Outpatient',
+              visitDate: '2026-11-16',
+              type: 'Prescription',
+              medicines: [
+                { id: `med-${now}-1`, name: 'Metformin SR 500 mg', dosage: '1-0-1', timing: 'After food' },
+                { id: `med-${now}-2`, name: 'Pan-D Capsule', dosage: '1-0-0', timing: 'Before breakfast' }
+              ],
+              biomarkers: [
+                { id: `bio-${now}-1`, name: 'Blood Pressure (Clinic)', value: '134/84 mmHg', status: 'High' }
+              ]
+            };
+          }
+
+          state.activeView = 'verify';
+          render();
+        }, 1500);
+      },
+      cancelVerify() {
+        state.verifyDraft = null;
+        state.activeView = 'timeline';
+        render();
+      },
+      setDraftField(field, val) {
+        if (!state.verifyDraft) return;
+        state.verifyDraft[field] = val;
+        if (field === 'type') {
+          render();
+        } else {
+          // Update live simulated document preview header without losing input focus
+          const pName = document.getElementById('preview-provider');
+          const pDate = document.getElementById('preview-date');
+          if (pName) pName.textContent = state.verifyDraft.providerName;
+          if (pDate) pDate.textContent = 'Date: ' + formatDisplayDate(state.verifyDraft.visitDate);
+        }
+      },
+      updateMedicine(idx, field, val) {
+        if (!state.verifyDraft || !state.verifyDraft.medicines[idx]) return;
+        state.verifyDraft.medicines[idx][field] = val;
+      },
+      addMedicineRow() {
+        if (!state.verifyDraft) return;
+        state.verifyDraft.medicines.push({
+          id: 'med-' + Date.now(),
+          name: '',
+          dosage: '1-0-1',
+          timing: 'After food'
+        });
+        render();
+      },
+      removeMedicineRow(idx) {
+        if (!state.verifyDraft) return;
+        state.verifyDraft.medicines.splice(idx, 1);
+        render();
+      },
+      updateBiomarker(idx, field, val) {
+        if (!state.verifyDraft || !state.verifyDraft.biomarkers[idx]) return;
+        state.verifyDraft.biomarkers[idx][field] = val;
+        if (field === 'status') render();
+      },
+      addBiomarkerRow() {
+        if (!state.verifyDraft) return;
+        state.verifyDraft.biomarkers.push({
+          id: 'bio-' + Date.now(),
+          name: '',
+          value: '',
+          status: 'Normal'
+        });
+        render();
+      },
+      removeBiomarkerRow(idx) {
+        if (!state.verifyDraft) return;
+        state.verifyDraft.biomarkers.splice(idx, 1);
+        render();
+      },
+      confirmSaveRecord() {
+        if (!state.verifyDraft) return;
+        const member = getCurrentMember();
+        const draft = state.verifyDraft;
+        state.records.unshift({
+          id: 'rec-' + Date.now(),
+          memberId: member.id,
+          visitDate: draft.visitDate || new Date().toISOString().slice(0, 10),
+          providerName: draft.providerName.trim() || 'Clinic / Lab Visit',
+          type: draft.type,
+          summaryBullets: buildPlainEnglishSummary(draft),
+          medicines: draft.medicines.filter((m) => m.name.trim() !== ''),
+          biomarkers: draft.biomarkers.filter((b) => b.name.trim() !== '')
+        });
+        state.verifyDraft = null;
+        state.activeView = 'timeline';
+        render();
+      },
+      openDoctorSummary() {
+        state.isDoctorSummaryOpen = true;
+        render();
+      },
+      closeDoctorSummary() {
+        state.isDoctorSummaryOpen = false;
+        render();
+      }
+    };
+
+    // ==========================================
+    // View Templates
+    // ==========================================
+
+    // VIEW 1: Minimal Login / Entry Screen
+    function renderLoginView() {
+      return `
+        <div class="min-h-screen bg-slate-50 flex flex-col items-center justify-center px-4">
+          <div class="w-full max-w-md bg-white border border-slate-200 rounded-2xl shadow-sm p-8 sm:p-10 text-center">
+            <div class="mx-auto w-14 h-14 rounded-2xl bg-teal-50 border border-teal-100 flex items-center justify-center mb-5">
+              ${ICONS.shieldLg}
+            </div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">CareVault</h1>
+            <p class="mt-2.5 text-sm text-slate-600 leading-relaxed">
+              Organize family prescriptions and lab reports into a 1-page doctor summary
+            </p>
+            <button
+              type="button"
+              onclick="app.enterDemo()"
+              class="mt-8 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-teal-700 transition-colors cursor-pointer"
+            >
+              Continue to Demo
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // VIEW 2: Persistent Top Navigation Bar
+    function renderNavbar(currentMember) {
+      return `
+        <header class="sticky top-0 z-30 bg-white border-b border-slate-200 print:hidden">
+          <div class="max-w-6xl mx-auto px-4 sm:px-6 h-auto sm:h-16 py-3 sm:py-0 flex flex-wrap items-center justify-between gap-3">
+            <button type="button" onclick="app.goHome()" class="flex items-center gap-2.5 text-left cursor-pointer">
+              <div class="w-9 h-9 rounded-xl bg-teal-600 flex items-center justify-center text-white shadow-xs">
+                ${ICONS.shield}
+              </div>
+              <span class="text-lg font-bold tracking-tight text-slate-900">CareVault</span>
+            </button>
+
+            <div class="relative" id="profile-switcher-container">
+              <button
+                type="button"
+                onclick="app.toggleProfileMenu(event)"
+                class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
+              >
+                <span class="w-2 h-2 rounded-full bg-teal-500"></span>
+                <span>
+                  ${esc(currentMember.name)}
+                  <span class="text-slate-500 font-normal">(${esc(currentMember.relation)}, ${esc(currentMember.age)})</span>
+                </span>
+                ${ICONS.chevronDown}
+              </button>
+
+              ${state.isProfileMenuOpen ? `
+                <div class="absolute left-0 sm:right-0 sm:left-auto mt-2 w-72 rounded-xl bg-white border border-slate-200 shadow-lg py-1.5 z-40">
+                  <div class="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                    Family Profiles
+                  </div>
+                  ${state.members.map((m) => {
+                    const selected = m.id === currentMember.id;
+                    return `
+                      <button
+                        type="button"
+                        onclick="app.selectMember('${esc(m.id)}')"
+                        class="w-full px-3.5 py-2.5 text-left text-sm flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer ${
+                          selected ? 'bg-teal-50/70 text-teal-800 font-semibold' : 'text-slate-700'
+                        }"
+                      >
+                        <div>
+                          <div>${esc(m.name)}</div>
+                          <div class="text-xs text-slate-500 font-normal">
+                            ${esc(m.relation)}, ${esc(m.age)} yrs • Blood ${esc(m.bloodGroup)}
+                          </div>
+                        </div>
+                        ${selected ? `<span class="text-teal-600 shrink-0">${ICONS.checkCircle}</span>` : ''}
+                      </button>
+                    `;
+                  }).join('')}
+                  <div class="my-1 border-t border-slate-100"></div>
+                  <button
+                    type="button"
+                    onclick="app.openAddMember()"
+                    class="w-full px-3.5 py-2.5 text-left text-sm font-medium text-teal-700 hover:bg-teal-50 flex items-center gap-2 transition-colors cursor-pointer"
+                  >
+                    ${ICONS.userPlus}
+                    + Add Member
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="flex items-center gap-2.5">
+              <button
+                type="button"
+                onclick="app.openDoctorSummary()"
+                class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors cursor-pointer"
+              >
+                ${ICONS.stethoscope}
+                <span>Doctor Summary</span>
+              </button>
+              <button
+                type="button"
+                onclick="app.openUploadModal()"
+                class="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-3.5 py-2 text-sm font-semibold text-white shadow-xs hover:bg-teal-700 transition-colors cursor-pointer"
+              >
+                ${ICONS.plus}
+                <span>Upload Record</span>
+              </button>
+            </div>
+          </div>
+        </header>
+      `;
+    }
+
+    // VIEW 5A: Main Health Timeline
+    function renderTimelineView(member, records) {
+      return `
+        <div class="max-w-4xl mx-auto">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 mb-6 flex flex-wrap items-center justify-between gap-4 shadow-xs">
+            <div>
+              <div class="flex items-center gap-2.5">
+                <h1 class="text-xl font-bold text-slate-900">${esc(member.name)}</h1>
+                <span class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+                  ${esc(member.age)} yrs • ${esc(member.bloodGroup)}
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">
+                Conditions: <span class="text-slate-700 font-medium">${esc(member.chronicConditions)}</span>
+                <span class="mx-2 text-slate-300">|</span>
+                Allergies: <span class="text-red-700 font-medium">${esc(member.allergies)}</span>
+              </p>
+            </div>
+            <div class="text-xs text-slate-500 font-medium">
+              ${records.length} ${records.length === 1 ? 'Record' : 'Records'} on Timeline
+            </div>
+          </div>
+
+          ${records.length === 0 ? `
+            <div class="bg-white rounded-2xl border border-dashed border-slate-200 p-12 text-center">
+              ${ICONS.fileText}
+              <h3 class="text-sm font-semibold text-slate-800">No records yet for ${esc(member.name)}</h3>
+              <p class="text-xs text-slate-500 mt-1 mb-4">
+                Upload a prescription or lab report to build their medical timeline.
+              </p>
+              <button
+                type="button"
+                onclick="app.openUploadModal()"
+                class="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-700 cursor-pointer"
+              >
+                ${ICONS.plus}
+                Upload Record
+              </button>
+            </div>
+          ` : `
+            <div class="relative pl-6 sm:pl-8 space-y-5 before:content-[''] before:absolute before:left-2.5 sm:before:left-3 before:top-2 before:bottom-2 before:w-px before:bg-slate-200">
+              ${records.map((rec) => {
+                const isRx = rec.type === 'Prescription';
+                return `
+                  <div class="relative">
+                    <span class="absolute -left-[19px] sm:-left-[25px] top-6 w-3 h-3 rounded-full ring-4 ring-slate-50 ${isRx ? 'bg-teal-600' : 'bg-blue-600'}"></span>
+                    <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs hover:border-slate-300 transition-colors">
+                      <div class="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-slate-100">
+                        <div>
+                          <div class="flex items-center gap-2 text-xs text-slate-500 mb-1">
+                            ${ICONS.calendar}
+                            <span class="font-medium text-slate-600">${esc(formatDisplayDate(rec.visitDate))}</span>
+                          </div>
+                          <h2 class="text-base font-semibold text-slate-900 flex items-center gap-2">
+                            ${ICONS.building}
+                            <span>${esc(rec.providerName)}</span>
+                          </h2>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
+                          isRx
+                            ? 'bg-teal-50 text-teal-700 border border-teal-200/70'
+                            : 'bg-blue-50 text-blue-700 border border-blue-200/70'
+                        }">
+                          ${isRx ? ICONS.pill : ICONS.flask}
+                          ${esc(rec.type)}
+                        </span>
+                      </div>
+
+                      <ul class="mt-3.5 space-y-1.5 text-sm text-slate-700">
+                        ${rec.summaryBullets.map((b) => `
+                          <li class="flex items-start gap-2">
+                            <span class="mt-2 w-1.5 h-1.5 rounded-full bg-teal-500 shrink-0"></span>
+                            <span>${esc(b)}</span>
+                          </li>
+                        `).join('')}
+                      </ul>
+
+                      ${rec.medicines.length > 0 ? `
+                        <div class="mt-4 pt-3.5 border-t border-slate-100">
+                          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Medications</div>
+                          <div class="flex flex-wrap gap-2">
+                            ${rec.medicines.map((med) => `
+                              <span class="inline-flex items-center gap-1.5 rounded-xl bg-slate-50 border border-slate-200 px-3 py-1.5 text-xs text-slate-800">
+                                <span class="text-teal-600">${ICONS.pill}</span>
+                                <span class="font-semibold">${esc(med.name)}</span>
+                                <span class="text-slate-400">•</span>
+                                <span class="font-mono text-slate-600">${esc(med.dosage)}</span>
+                                <span class="text-slate-400">•</span>
+                                <span class="text-slate-600">${esc(med.timing)}</span>
+                              </span>
+                            `).join('')}
+                          </div>
+                        </div>
+                      ` : ''}
+
+                      ${rec.biomarkers.length > 0 ? `
+                        <div class="mt-4 pt-3.5 border-t border-slate-100">
+                          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Lab Biomarkers</div>
+                          <div class="flex flex-wrap gap-2">
+                            ${rec.biomarkers.map((bio) => {
+                              const isNormal = bio.status === 'Normal';
+                              return `
+                                <span class="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium ${
+                                  isNormal
+                                    ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                                    : 'bg-red-50 border-red-200 text-red-800'
+                                }">
+                                  <span class="font-semibold">${esc(bio.name)}:</span>
+                                  <span>${esc(bio.value)}</span>
+                                  <span class="ml-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase ${
+                                    isNormal
+                                      ? 'bg-emerald-100 text-emerald-700'
+                                      : 'bg-red-100 text-red-700'
+                                  }">
+                                    ${esc(bio.status)}
+                                  </span>
+                                </span>
+                              `;
+                            }).join('')}
+                          </div>
+                        </div>
+                      ` : ''}
+                    </article>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // VIEW 4: Verify & Confirm Screen
+    function renderVerifyView(member) {
+      const d = state.verifyDraft;
+      if (!d) return '';
+      return `
+        <div class="space-y-5">
+          <div>
+            <button
+              type="button"
+              onclick="app.cancelVerify()"
+              class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-800 mb-1 cursor-pointer"
+            >
+              ${ICONS.arrowLeft}
+              Back to Timeline
+            </button>
+            <h1 class="text-xl font-bold text-slate-900">Verify & Confirm Extracted Record</h1>
+            <p class="text-sm text-slate-500">
+              Review AI-extracted fields side by side for <span class="font-medium text-slate-700">${esc(member.name)}</span>
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+              <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Original Document</span>
+                <span class="text-xs text-slate-500 truncate max-w-[200px]">${esc(d.fileName)}</span>
+              </div>
+
+              ${d.previewUrl ? `
+                <img src="${esc(d.previewUrl)}" alt="Uploaded preview" class="w-full max-h-[540px] object-contain rounded-xl border border-slate-100 bg-slate-50" />
+              ` : `
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-6 min-h-[460px] flex flex-col justify-between text-slate-700">
+                  <div>
+                    <div class="flex items-start justify-between border-b border-slate-200 pb-4">
+                      <div>
+                        <div id="preview-provider" class="text-sm font-bold text-slate-900">${esc(d.providerName)}</div>
+                        <div class="text-xs text-slate-500 mt-0.5">
+                          ${d.type === 'Prescription' ? 'Outpatient Clinical Rx' : 'Diagnostic Pathology Report'}
+                        </div>
+                      </div>
+                      <div class="text-right text-xs text-slate-500">
+                        <div id="preview-date">Date: ${esc(formatDisplayDate(d.visitDate))}</div>
+                        <div>Patient: ${esc(member.name)}</div>
+                      </div>
+                    </div>
+
+                    <div class="mt-5 space-y-3">
+                      <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                        ${d.type === 'Prescription' ? 'Rx Medications' : 'Test Observations'}
+                      </div>
+                      ${d.medicines.map((m, i) => `
+                        <div class="rounded-lg bg-white border border-slate-200/80 px-3 py-2 text-xs flex justify-between">
+                          <span class="font-medium text-slate-800">${i + 1}. ${esc(m.name || 'Medicine')}</span>
+                          <span class="text-slate-500">${esc(m.dosage)} • ${esc(m.timing)}</span>
+                        </div>
+                      `).join('')}
+                      ${d.biomarkers.map((b) => `
+                        <div class="rounded-lg bg-white border border-slate-200/80 px-3 py-2 text-xs flex justify-between">
+                          <span class="font-medium text-slate-800">${esc(b.name || 'Biomarker')}</span>
+                          <span class="font-mono text-slate-700">${esc(b.value)}</span>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+                  <div class="pt-6 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-400">
+                    <span>Simulated Document Preview</span>
+                    <span>CareVault OCR</span>
+                  </div>
+                </div>
+              `}
+            </div>
+
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-6">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-medium text-slate-700 mb-1">Doctor / Lab Name</label>
+                  <input
+                    type="text"
+                    value="${esc(d.providerName)}"
+                    oninput="app.setDraftField('providerName', this.value)"
+                    class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                  />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-700 mb-1">Visit Date</label>
+                  <input
+                    type="date"
+                    value="${esc(d.visitDate)}"
+                    onchange="app.setDraftField('visitDate', this.value)"
+                    class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1.5">Document Type</label>
+                <div class="inline-flex rounded-xl border border-slate-200 p-1 bg-slate-50">
+                  ${['Prescription', 'Lab Report'].map((opt) => `
+                    <button
+                      type="button"
+                      onclick="app.setDraftField('type', '${opt}')"
+                      class="px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                        d.type === opt
+                          ? 'bg-white text-teal-700 shadow-xs border border-slate-200/60'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }"
+                    >
+                      ${opt}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-2.5">
+                  <label class="text-xs font-semibold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                    <span class="text-teal-600">${ICONS.pill}</span>
+                    Extracted Medicines
+                  </label>
+                  <button
+                    type="button"
+                    onclick="app.addMedicineRow()"
+                    class="text-xs font-medium text-teal-700 hover:text-teal-800 inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    ${ICONS.plus}
+                    Add Medicine
+                  </button>
+                </div>
+
+                ${d.medicines.length === 0 ? `
+                  <div class="rounded-xl border border-dashed border-slate-200 py-4 text-center text-xs text-slate-400">
+                    No medicines extracted. Click &ldquo;+ Add Medicine&rdquo; if needed.
+                  </div>
+                ` : `
+                  <div class="space-y-2.5">
+                    ${d.medicines.map((med, idx) => `
+                      <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center rounded-xl border border-slate-200 bg-slate-50/50 p-2.5">
+                        <input
+                          type="text"
+                          value="${esc(med.name)}"
+                          placeholder="Medicine name"
+                          oninput="app.updateMedicine(${idx}, 'name', this.value)"
+                          class="sm:col-span-5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm focus:border-teal-500 focus:outline-none"
+                        />
+                        <input
+                          type="text"
+                          value="${esc(med.dosage)}"
+                          placeholder="e.g. 1-0-1"
+                          oninput="app.updateMedicine(${idx}, 'dosage', this.value)"
+                          class="sm:col-span-3 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm focus:border-teal-500 focus:outline-none"
+                        />
+                        <input
+                          type="text"
+                          value="${esc(med.timing)}"
+                          placeholder="e.g. After food"
+                          oninput="app.updateMedicine(${idx}, 'timing', this.value)"
+                          class="sm:col-span-3 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm focus:border-teal-500 focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          onclick="app.removeMedicineRow(${idx})"
+                          class="sm:col-span-1 justify-self-end text-slate-400 hover:text-red-600 p-1 cursor-pointer"
+                          title="Remove medicine"
+                        >
+                          ${ICONS.trash}
+                        </button>
+                      </div>
+                    `).join('')}
+                  </div>
+                `}
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-2.5">
+                  <label class="text-xs font-semibold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                    <span class="text-teal-600">${ICONS.flask}</span>
+                    Extracted Lab Biomarkers
+                  </label>
+                  <button
+                    type="button"
+                    onclick="app.addBiomarkerRow()"
+                    class="text-xs font-medium text-teal-700 hover:text-teal-800 inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    ${ICONS.plus}
+                    Add Biomarker
+                  </button>
+                </div>
+
+                ${d.biomarkers.length === 0 ? `
+                  <div class="rounded-xl border border-dashed border-slate-200 py-4 text-center text-xs text-slate-400">
+                    No lab biomarkers extracted. Click &ldquo;+ Add Biomarker&rdquo; if needed.
+                  </div>
+                ` : `
+                  <div class="space-y-2.5">
+                    ${d.biomarkers.map((bio, idx) => `
+                      <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center rounded-xl border border-slate-200 bg-slate-50/50 p-2.5">
+                        <input
+                          type="text"
+                          value="${esc(bio.name)}"
+                          placeholder="Biomarker (e.g. HbA1c)"
+                          oninput="app.updateBiomarker(${idx}, 'name', this.value)"
+                          class="sm:col-span-4 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm focus:border-teal-500 focus:outline-none"
+                        />
+                        <input
+                          type="text"
+                          value="${esc(bio.value)}"
+                          placeholder="Value (e.g. 7.2 %)"
+                          oninput="app.updateBiomarker(${idx}, 'value', this.value)"
+                          class="sm:col-span-3 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm focus:border-teal-500 focus:outline-none"
+                        />
+                        <div class="sm:col-span-4 inline-flex rounded-lg border border-slate-200 bg-white p-0.5">
+                          ${['Normal', 'High', 'Low'].map((statusOpt) => {
+                            const active = bio.status === statusOpt;
+                            const style = statusOpt === 'Normal'
+                              ? 'bg-emerald-50 text-emerald-700 font-semibold'
+                              : 'bg-red-50 text-red-700 font-semibold';
+                            return `
+                              <button
+                                type="button"
+                                onclick="app.updateBiomarker(${idx}, 'status', '${statusOpt}')"
+                                class="flex-1 py-1 text-xs rounded-md transition-colors cursor-pointer ${active ? style : 'text-slate-500 hover:text-slate-800'}"
+                              >
+                                ${statusOpt}
+                              </button>
+                            `;
+                          }).join('')}
+                        </div>
+                        <button
+                          type="button"
+                          onclick="app.removeBiomarkerRow(${idx})"
+                          class="sm:col-span-1 justify-self-end text-slate-400 hover:text-red-600 p-1 cursor-pointer"
+                          title="Remove biomarker"
+                        >
+                          ${ICONS.trash}
+                        </button>
+                      </div>
+                    `).join('')}
+                  </div>
+                `}
+              </div>
+            </div>
+          </div>
+
+          <div class="sticky bottom-4 bg-white/95 backdrop-blur-sm border border-slate-200 rounded-2xl px-5 py-3.5 shadow-md flex flex-wrap items-center justify-between gap-3">
+            <p class="text-xs text-slate-500 flex items-center gap-1.5">
+              <span class="text-amber-500">${ICONS.alert}</span>
+              Informational only — verify against original prescription
+            </p>
+            <div class="flex items-center gap-2.5">
+              <button
+                type="button"
+                onclick="app.cancelVerify()"
+                class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onclick="app.confirmSaveRecord()"
+                class="inline-flex items-center gap-2 rounded-xl bg-teal-600 px-5 py-2 text-sm font-semibold text-white shadow-xs hover:bg-teal-700 cursor-pointer"
+              >
+                ${ICONS.checkCircle}
+                Confirm & Save to Timeline
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Add Member Modal
+    function renderAddMemberModal() {
+      if (!state.isAddMemberOpen) return '';
+      return `
+        <div class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center p-4 print:hidden">
+          <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+              <h2 class="text-base font-semibold text-slate-900">Add Family Member</h2>
+              <button type="button" onclick="app.closeAddMember()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer">
+                ${ICONS.x}
+              </button>
+            </div>
+
+            <form onsubmit="app.submitAddMember(event)" class="p-6 space-y-4">
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Full Name *</label>
+                <input type="text" name="memberName" required placeholder="e.g. Aarav Sharma" class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-slate-700 mb-1">Age (years) *</label>
+                  <input type="number" name="memberAge" required min="0" max="120" placeholder="e.g. 34" class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-700 mb-1">Blood Group</label>
+                  <select name="bloodGroup" class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm bg-white focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+                    ${['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((bg) => `<option value="${bg}" ${bg === 'O+' ? 'selected' : ''}>${bg}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Known Allergies</label>
+                <input type="text" name="allergies" placeholder="e.g. Penicillin, Peanuts (or None)" class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Chronic Conditions</label>
+                <input type="text" name="chronicConditions" placeholder="e.g. Asthma, Type 2 Diabetes" class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20" />
+              </div>
+
+              <div class="pt-2 flex items-center justify-end gap-2.5">
+                <button type="button" onclick="app.closeAddMember()" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">
+                  Cancel
+                </button>
+                <button type="submit" class="rounded-xl bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-700 cursor-pointer">
+                  Save Member
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    // VIEW 3: Upload & Simulated Extraction Modal
+    function renderUploadModal(member) {
+      if (!state.isUploadModalOpen) return '';
+      const isLabSample = state.uploadFileName.toLowerCase().includes('lab');
+      return `
+        <div class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center p-4 print:hidden">
+          <div class="w-full max-w-lg bg-white rounded-2xl border border-slate-200 shadow-xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+              <div>
+                <h2 class="text-base font-semibold text-slate-900">Upload Health Record</h2>
+                <p class="text-xs text-slate-500 mt-0.5">For ${esc(member.name)}</p>
+              </div>
+              ${!state.isScanning ? `
+                <button type="button" onclick="app.closeUploadModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer">
+                  ${ICONS.x}
+                </button>
+              ` : ''}
+            </div>
+
+            <div class="p-6">
+              ${state.isScanning ? `
+                <div class="py-12 flex flex-col items-center justify-center text-center">
+                  <div class="w-14 h-14 rounded-2xl bg-teal-50 border border-teal-100 flex items-center justify-center mb-4">
+                    ${ICONS.loader}
+                  </div>
+                  <p class="text-base font-semibold text-slate-900">Reading document...</p>
+                  <p class="text-xs text-slate-500 mt-1">
+                    Extracting doctor details, medications, and lab biomarkers
+                  </p>
+                </div>
+              ` : `
+                <div
+                  onclick="app.triggerFilePicker()"
+                  ondragover="event.preventDefault()"
+                  ondrop="app.handleDrop(event)"
+                  class="rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/70 hover:border-teal-400 hover:bg-slate-50 p-8 text-center transition-colors cursor-pointer"
+                >
+                  <input
+                    id="cv-file-input"
+                    type="file"
+                    accept=".jpg,.jpeg,.png,.pdf"
+                    class="hidden"
+                    onchange="app.handleFilePicked(this.files)"
+                  />
+                  <div class="mx-auto w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center mb-3 shadow-xs">
+                    ${ICONS.upload}
+                  </div>
+                  <p class="text-sm font-medium text-slate-800">
+                    Drag &amp; drop a prescription or lab report
+                  </p>
+                  <p class="text-xs text-slate-500 mt-1">
+                    Supports JPG, PNG, or PDF (click to browse)
+                  </p>
+                  <div class="mt-4 inline-flex items-center gap-2 rounded-lg bg-white border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700">
+                    ${ICONS.fileCheck}
+                    <span>Selected: ${esc(state.uploadFileName)}</span>
+                  </div>
+                </div>
+
+                <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                  <span>Try simulated sample:</span>
+                  <div class="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onclick="app.selectSample('Apollo_Rx_Nov2026.jpg')"
+                      class="px-2.5 py-1 rounded-lg border cursor-pointer ${!isLabSample ? 'border-teal-200 bg-teal-50 text-teal-700 font-medium' : 'border-slate-200 hover:bg-slate-50'}"
+                    >
+                      Sample Prescription
+                    </button>
+                    <button
+                      type="button"
+                      onclick="app.selectSample('SRL_LabReport_Nov2026.pdf')"
+                      class="px-2.5 py-1 rounded-lg border cursor-pointer ${isLabSample ? 'border-teal-200 bg-teal-50 text-teal-700 font-medium' : 'border-slate-200 hover:bg-slate-50'}"
+                    >
+                      Sample Lab PDF
+                    </button>
+                  </div>
+                </div>
+
+                <div class="mt-6 flex items-center justify-end gap-2.5">
+                  <button type="button" onclick="app.closeUploadModal()" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onclick="app.simulateScan()"
+                    class="inline-flex items-center gap-2 rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-teal-700 cursor-pointer"
+                  >
+                    ${ICONS.sparkles}
+                    Simulate AI Scan
+                  </button>
+                </div>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // VIEW 5B: Doctor Summary Modal
+    function renderDoctorSummaryModal(member, records) {
+      if (!state.isDoctorSummaryOpen) return '';
+
+      const activeMedications = [];
+      const seenMeds = new Set();
+      records.forEach((rec) => {
+        rec.medicines.forEach((med) => {
+          const key = med.name.trim().toLowerCase();
+          if (key && !seenMeds.has(key)) {
+            seenMeds.add(key);
+            activeMedications.push({ ...med, prescribedOn: rec.visitDate });
+          }
+        });
+      });
+
+      const abnormalLabs = [];
+      const seenBios = new Set();
+      records.forEach((rec) => {
+        rec.biomarkers.forEach((bio) => {
+          const key = bio.name.trim().toLowerCase();
+          if (key && !seenBios.has(key)) {
+            seenBios.add(key);
+            if (bio.status === 'High' || bio.status === 'Low') {
+              abnormalLabs.push({ ...bio, reportDate: rec.visitDate });
+            }
+          }
+        });
+      });
+
+      const todayStr = new Date().toLocaleDateString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      });
+
+      return `
+        <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] overflow-y-auto p-4 sm:p-6 flex items-start justify-center print:static print:bg-white print:p-0">
+          <div class="w-full max-w-3xl bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden my-4 print:shadow-none print:border-none print:rounded-none print:my-0">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between print:hidden">
+              <div class="flex items-center gap-2">
+                ${ICONS.stethoscope}
+                <span class="text-sm font-semibold text-slate-800">1-Page Doctor Summary Brief</span>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onclick="window.print()"
+                  class="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-700 cursor-pointer"
+                >
+                  ${ICONS.printer}
+                  Print / Save PDF
+                </button>
+                <button type="button" onclick="app.closeDoctorSummary()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg cursor-pointer">
+                  ${ICONS.x}
+                </button>
+              </div>
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-6">
+              <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-5">
+                <div>
+                  <div class="text-xs font-bold uppercase tracking-wider text-teal-700">
+                    CareVault Patient Medical Brief
+                  </div>
+                  <h2 class="text-2xl font-bold text-slate-900 mt-1">${esc(member.name)}</h2>
+                  <p class="text-sm text-slate-600 mt-0.5">
+                    Age: <span class="font-semibold text-slate-900">${esc(member.age)} years</span>
+                    <span class="mx-2 text-slate-300">•</span>
+                    Blood Group: <span class="font-semibold text-slate-900">${esc(member.bloodGroup)}</span>
+                  </p>
+                </div>
+                <div class="text-left sm:text-right text-xs text-slate-500">
+                  <div>Generated: ${esc(todayStr)}</div>
+                  <div class="mt-0.5">Records Compiled: ${records.length}</div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="rounded-xl bg-red-50 border border-red-200 p-4">
+                  <div class="text-xs font-bold uppercase tracking-wider text-red-700 flex items-center gap-1.5">
+                    ${ICONS.alert}
+                    Known Allergies
+                  </div>
+                  <p class="mt-1.5 text-sm font-semibold text-red-900">${esc(member.allergies)}</p>
+                </div>
+                <div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
+                  <div class="text-xs font-bold uppercase tracking-wider text-slate-600">
+                    Chronic Conditions
+                  </div>
+                  <p class="mt-1.5 text-sm font-semibold text-slate-900">${esc(member.chronicConditions)}</p>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-1.5">
+                  <span class="text-teal-600">${ICONS.pill}</span>
+                  Current Active Medications (${activeMedications.length})
+                </h3>
+                ${activeMedications.length === 0 ? `
+                  <p class="text-sm text-slate-500 italic">No active medications logged.</p>
+                ` : `
+                  <div class="overflow-hidden rounded-xl border border-slate-200">
+                    <table class="w-full text-left text-sm">
+                      <thead class="bg-slate-50 text-xs text-slate-500 uppercase">
+                        <tr>
+                          <th class="px-4 py-2.5 font-semibold">Medication</th>
+                          <th class="px-4 py-2.5 font-semibold">Dosage</th>
+                          <th class="px-4 py-2.5 font-semibold">Timing</th>
+                          <th class="px-4 py-2.5 font-semibold">Last Prescribed</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-slate-100">
+                        ${activeMedications.map((med) => `
+                          <tr>
+                            <td class="px-4 py-2.5 font-semibold text-slate-900">${esc(med.name)}</td>
+                            <td class="px-4 py-2.5 font-mono text-slate-700">${esc(med.dosage)}</td>
+                            <td class="px-4 py-2.5 text-slate-600">${esc(med.timing)}</td>
+                            <td class="px-4 py-2.5 text-xs text-slate-500">${esc(formatDisplayDate(med.prescribedOn))}</td>
+                          </tr>
+                        `).join('')}
+                      </tbody>
+                    </table>
+                  </div>
+                `}
+              </div>
+
+              <div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-1.5">
+                  <span class="text-red-600">${ICONS.flask}</span>
+                  Latest Abnormal Lab Values (${abnormalLabs.length})
+                </h3>
+                ${abnormalLabs.length === 0 ? `
+                  <p class="text-sm text-slate-500 italic">No recent abnormal lab biomarkers recorded.</p>
+                ` : `
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    ${abnormalLabs.map((bio) => `
+                      <div class="rounded-xl border border-red-200 bg-red-50/50 px-4 py-3 flex items-center justify-between">
+                        <div>
+                          <div class="text-sm font-semibold text-slate-900">${esc(bio.name)}</div>
+                          <div class="text-xs text-slate-500 mt-0.5">${esc(formatDisplayDate(bio.reportDate))}</div>
+                        </div>
+                        <div class="text-right">
+                          <div class="text-sm font-bold text-red-700">${esc(bio.value)}</div>
+                          <span class="inline-block rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-red-700">
+                            ${esc(bio.status)}
+                          </span>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                `}
+              </div>
+
+              <div class="pt-4 border-t border-slate-100 text-[11px] text-slate-400 flex items-center justify-between">
+                <span>Compiled via CareVault Personal Health Timeline</span>
+                <span>Verify against original signed prescriptions &amp; lab reports</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==========================================
+    // Master Render
+    // ==========================================
+    function render() {
+      const root = document.getElementById('app');
+      if (!state.enteredDemo) {
+        root.innerHTML = renderLoginView();
+        return;
+      }
+
+      const member = getCurrentMember();
+      const records = getMemberRecords(member.id);
+
+      root.innerHTML = `
+        <div class="min-h-screen bg-slate-50 text-slate-900">
+          ${renderNavbar(member)}
+          <main class="max-w-6xl mx-auto px-4 sm:px-6 py-7 print:hidden">
+            ${state.activeView === 'verify' && state.verifyDraft
+              ? renderVerifyView(member)
+              : renderTimelineView(member, records)}
+          </main>
+          ${renderAddMemberModal()}
+          ${renderUploadModal(member)}
+          ${renderDoctorSummaryModal(member, records)}
+        </div>
+      `;
+    }
+
+    // Initial render
+    render();
+  </script>
+</body>
+</html>
